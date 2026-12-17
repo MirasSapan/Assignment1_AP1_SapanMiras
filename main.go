@@ -140,8 +140,8 @@ func bankMenu(account *bank.BankAccount) {
 			if len(account.Transactions) == 0 {
 				fmt.Println("No transactions.")
 			}
-			for i, t := range account.Transactions {
-				fmt.Printf("%d. %s %.2f | Balance: %.2f\n", i+1, t.Kind, t.Amount, t.BalanceAfter)
+			for i, transaction := range account.Transactions {
+				fmt.Printf("%d. %s %.2f | Balance: %.2f\n", i+1, transaction.Kind, transaction.Amount, transaction.BalanceAfter)
 			}
 		case "0":
 			return
