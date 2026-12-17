@@ -3,8 +3,10 @@ package library
 import "fmt"
 
 type Book struct {
-	ID, Title, Author string
-	IsBorrowed        bool
+	ID         string
+	Title      string
+	Author     string
+	IsBorrowed bool
 }
 
 type Library struct {
@@ -12,11 +14,14 @@ type Library struct {
 }
 
 func NewLibrary() *Library {
-	return &Library{books: make(map[string]Book)}
+	var lib Library
+	lib.books = make(map[string]Book)
+	return &lib
 }
 
 func (l *Library) AddBook(b Book) error {
-	if _, exists := l.books[b.ID]; exists {
+	_, exists := l.books[b.ID]
+	if exists {
 		return fmt.Errorf("book with ID %s already exists", b.ID)
 	}
 	l.books[b.ID] = b
@@ -31,6 +36,7 @@ func (l *Library) BorrowBook(id string) error {
 	if book.IsBorrowed {
 		return fmt.Errorf("book %s is already borrowed", id)
 	}
+	// The map gives us a copy, so we put the changed book back.
 	book.IsBorrowed = true
 	l.books[id] = book
 	return nil

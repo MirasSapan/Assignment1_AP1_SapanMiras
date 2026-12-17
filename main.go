@@ -36,11 +36,14 @@ func report(err error, message string) {
 
 func main() {
 	lib := library.NewLibrary()
-	account := &bank.BankAccount{AccountNumber: "001", HolderName: "Sapan Miras"}
+	var account bank.BankAccount
+	account.AccountNumber = "001"
+	account.HolderName = "Sapan Miras"
 	for {
 		fmt.Println("\n=== Main menu ===")
 		fmt.Println("1. Library  2. Shapes  3. Company  4. Bank  0. Exit")
-		switch read("> ") {
+		choice := read("> ")
+		switch choice {
 		case "1":
 			libraryMenu(lib)
 		case "2":
@@ -48,7 +51,7 @@ func main() {
 		case "3":
 			showCompany()
 		case "4":
-			bankMenu(account)
+			bankMenu(&account)
 		case "0":
 			return
 		default:
@@ -61,18 +64,27 @@ func libraryMenu(lib *library.Library) {
 	for {
 		fmt.Println("\n=== Library ===")
 		fmt.Println("1. Add book  2. Borrow  3. Return  4. List available  0. Back")
-		switch read("> ") {
+		choice := read("> ")
+		switch choice {
 		case "1":
-			book := library.Book{ID: read("ID: "), Title: read("Title: "), Author: read("Author: ")}
+			var book library.Book
+			book.ID = read("ID: ")
+			book.Title = read("Title: ")
+			book.Author = read("Author: ")
 			if book.ID == "" || book.Title == "" || book.Author == "" {
 				fmt.Println("All fields are required.")
 				continue
 			}
-			report(lib.AddBook(book), "Book added.")
+			err := lib.AddBook(book)
+			report(err, "Book added.")
 		case "2":
-			report(lib.BorrowBook(read("ID: ")), "Book borrowed.")
+			id := read("ID: ")
+			err := lib.BorrowBook(id)
+			report(err, "Book borrowed.")
 		case "3":
-			report(lib.ReturnBook(read("ID: ")), "Book returned.")
+			id := read("ID: ")
+			err := lib.ReturnBook(id)
+			report(err, "Book returned.")
 		case "4":
 			books := lib.ListAvailableBooks()
 			if len(books) == 0 {
@@ -96,9 +108,11 @@ func showShapes() {
 		shapes.Square{Side: 2},
 		shapes.Triangle{SideA: 3, SideB: 4, SideC: 5},
 	}
-	for _, figure := range figures {
-		name := strings.TrimPrefix(fmt.Sprintf("%T", figure), "shapes.")
-		fmt.Printf("%-10s area: %.2f  perimeter: %.2f\n", name, figure.Area(), figure.Perimeter())
+	names := []string{"Rectangle", "Circle", "Square", "Triangle"}
+	for i, figure := range figures {
+		area := figure.Area()
+		perimeter := figure.Perimeter()
+		fmt.Printf("%-10s area: %.2f  perimeter: %.2f\n", names[i], area, perimeter)
 	}
 }
 
@@ -106,11 +120,13 @@ func showCompany() {
 	team := company.NewCompany()
 	full := company.FullTimeEmployee{ID: 1, Name: "Amina", MonthlySalary: 350000}
 	part := company.PartTimeEmployee{ID: 2, Name: "Arman", HourlyRate: 2500, HoursWorked: 60}
-	if err := team.AddEmployee(full.ID, full); err != nil {
+	err := team.AddEmployee(full.ID, full)
+	if err != nil {
 		fmt.Println(err)
 		return
 	}
-	if err := team.AddEmployee(part.ID, part); err != nil {
+	err = team.AddEmployee(part.ID, part)
+	if err != nil {
 		fmt.Println(err)
 		return
 	}
@@ -124,15 +140,18 @@ func bankMenu(account *bank.BankAccount) {
 		choice := read("> ")
 		switch choice {
 		case "1", "2":
-			amount, err := strconv.ParseFloat(read("Amount: "), 64)
+			text := read("Amount: ")
+			amount, err := strconv.ParseFloat(text, 64)
 			if err != nil {
 				fmt.Println("Invalid amount.")
 				continue
 			}
 			if choice == "1" {
-				report(account.Deposit(amount), "Deposit successful.")
+				err = account.Deposit(amount)
+				report(err, "Deposit successful.")
 			} else {
-				report(account.Withdraw(amount), "Withdrawal successful.")
+				err = account.Withdraw(amount)
+				report(err, "Withdrawal successful.")
 			}
 		case "3":
 			fmt.Printf("Balance: %.2f\n", account.GetBalance())
@@ -141,7 +160,7 @@ func bankMenu(account *bank.BankAccount) {
 				fmt.Println("No transactions.")
 			}
 			for i, transaction := range account.Transactions {
-				fmt.Printf("%d. %s %.2f | Balance: %.2f\n", i+1, transaction.Kind, transaction.Amount, transaction.BalanceAfter)
+				fmt.Printf("%d. %s\n", i+1, transaction)
 			}
 		case "0":
 			return

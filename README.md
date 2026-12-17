@@ -33,7 +33,7 @@ Choose 2.
 
 ### 3. Company
 
-Choose 3.
+Choose 3. The order of employees can vary because Go iterates over a map.
 
     1 | Amina | Full-time | Monthly salary: 350000.00
     2 | Arman | Part-time | 2500.00 per hour x 60.00 hours = 150000.00
@@ -51,6 +51,5 @@ Starting with zero balance, choose 4 → 1 → 100 → 2 → 101 → 2 → 40 �
 
 ## Checks
 
-    go test ./...
     go vet ./...
     git log --oneline

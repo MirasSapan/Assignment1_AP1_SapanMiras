@@ -8,11 +8,11 @@ In library/library.go, Library.books uses a string ID as the key, so AddBook can
 
 ## 2. Updating an account
 
-Deposit in bank/bank.go uses a *BankAccount receiver because the caller needs to see the new Balance and the updated Transactions slice. A value receiver would update the balance and slice header on a copy. In a separate copy of the package, Codex changed only Deposit to a value receiver and ran TestHistory from bank/bank_test.go. The test reported “after deposit: got 0.00, want 100.00”. The same test passed with the pointer receiver.
+Deposit in bank/bank.go uses a *BankAccount receiver because the caller needs to see the new Balance and the updated Transactions slice. A value receiver would update the balance and slice header on a copy. In a separate copy, Codex changed Deposit to a value receiver and deposited 100 into an empty account. The balance stayed at 0.00. With a pointer receiver, the same menu steps showed 100.00.
 
 ## 3. Employee details
 
-In company/company.go, both FullTimeEmployee and PartTimeEmployee implement GetDetails() string. That lets Company.employees hold both types as Employee values in one map. ListEmployees sorts the IDs and calls GetDetails on the interface value at each ID. Go selects the method for the stored concrete type, so Amina's line shows a monthly salary and Arman's shows hours and hourly pay.
+In company/company.go, both FullTimeEmployee and PartTimeEmployee implement GetDetails() string. That lets Company.employees hold both types as Employee values in one map. ListEmployees loops through the map and calls GetDetails on each employee. Go selects the method for the stored concrete type, so Amina's line shows a monthly salary and Arman's shows hours and hourly pay.
 
 ## 4. Proposed change for insertion order
 

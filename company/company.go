@@ -1,11 +1,10 @@
 package company
 
-import (
-	"fmt"
-	"slices"
-)
+import "fmt"
 
-type Employee interface{ GetDetails() string }
+type Employee interface {
+	GetDetails() string
+}
 
 type FullTimeEmployee struct {
 	ID            uint64
@@ -14,9 +13,10 @@ type FullTimeEmployee struct {
 }
 
 type PartTimeEmployee struct {
-	ID                      uint64
-	Name                    string
-	HourlyRate, HoursWorked float64
+	ID          uint64
+	Name        string
+	HourlyRate  float64
+	HoursWorked float64
 }
 
 func (e FullTimeEmployee) GetDetails() string {
@@ -24,15 +24,23 @@ func (e FullTimeEmployee) GetDetails() string {
 }
 
 func (e PartTimeEmployee) GetDetails() string {
-	return fmt.Sprintf("%d | %s | Part-time | %.2f per hour x %.2f hours = %.2f", e.ID, e.Name, e.HourlyRate, e.HoursWorked, e.HourlyRate*e.HoursWorked)
+	pay := e.HourlyRate * e.HoursWorked
+	return fmt.Sprintf("%d | %s | Part-time | %.2f per hour x %.2f hours = %.2f", e.ID, e.Name, e.HourlyRate, e.HoursWorked, pay)
 }
 
-type Company struct{ employees map[uint64]Employee }
+type Company struct {
+	employees map[uint64]Employee
+}
 
-func NewCompany() *Company { return &Company{employees: make(map[uint64]Employee)} }
+func NewCompany() *Company {
+	var c Company
+	c.employees = make(map[uint64]Employee)
+	return &c
+}
 
 func (c *Company) AddEmployee(id uint64, e Employee) error {
-	if _, exists := c.employees[id]; exists {
+	_, exists := c.employees[id]
+	if exists {
 		return fmt.Errorf("employee with ID %d already exists", id)
 	}
 	c.employees[id] = e
@@ -40,12 +48,7 @@ func (c *Company) AddEmployee(id uint64, e Employee) error {
 }
 
 func (c *Company) ListEmployees() {
-	var ids []uint64
-	for id := range c.employees {
-		ids = append(ids, id)
-	}
-	slices.Sort(ids)
-	for _, id := range ids {
-		fmt.Println(c.employees[id].GetDetails())
+	for _, employee := range c.employees {
+		fmt.Println(employee.GetDetails())
 	}
 }

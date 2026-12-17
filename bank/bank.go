@@ -2,19 +2,15 @@ package bank
 
 import (
 	"errors"
+	"fmt"
 	"math"
 )
 
-type Transaction struct {
-	Kind         string
-	Amount       float64
-	BalanceAfter float64
-}
-
 type BankAccount struct {
-	AccountNumber, HolderName string
-	Balance                   float64
-	Transactions              []Transaction
+	AccountNumber string
+	HolderName    string
+	Balance       float64
+	Transactions  []string
 }
 
 func validAmount(amount float64) bool {
@@ -29,7 +25,8 @@ func (a *BankAccount) Deposit(amount float64) error {
 		return errors.New("balance would overflow")
 	}
 	a.Balance += amount
-	a.Transactions = append(a.Transactions, Transaction{"Deposit", amount, a.Balance})
+	line := fmt.Sprintf("Deposit %.2f | Balance: %.2f", amount, a.Balance)
+	a.Transactions = append(a.Transactions, line)
 	return nil
 }
 
@@ -41,8 +38,11 @@ func (a *BankAccount) Withdraw(amount float64) error {
 		return errors.New("insufficient funds")
 	}
 	a.Balance -= amount
-	a.Transactions = append(a.Transactions, Transaction{"Withdrawal", amount, a.Balance})
+	line := fmt.Sprintf("Withdrawal %.2f | Balance: %.2f", amount, a.Balance)
+	a.Transactions = append(a.Transactions, line)
 	return nil
 }
 
-func (a *BankAccount) GetBalance() float64 { return a.Balance }
+func (a *BankAccount) GetBalance() float64 {
+	return a.Balance
+}
