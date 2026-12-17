@@ -55,7 +55,6 @@ func (t Triangle) Perimeter() float64 {
 }
 
 func (t Triangle) Area() float64 {
-	// Heron's formula uses half the perimeter.
 	a := t.SideA
 	b := t.SideB
 	c := t.SideC
