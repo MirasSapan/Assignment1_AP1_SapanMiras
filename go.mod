@@ -1,3 +1,3 @@
-module github.com/miras/assignment1
+module github.com/sapanmiras/assignment1
 
 go 1.21
